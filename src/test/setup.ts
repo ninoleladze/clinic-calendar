@@ -5,6 +5,8 @@ import { afterEach } from 'vitest';
 // jsdom has the <dialog> element but not its modal behaviour.
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true;
+  // Browsers move focus to the first control when a modal opens.
+  this.querySelector<HTMLElement>('button, input, select')?.focus();
 };
 
 afterEach(() => {

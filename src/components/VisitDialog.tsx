@@ -18,6 +18,7 @@ const EDITABLE_STATUSES: Status[] = ['booked', 'arrived', 'completed', 'no-show'
 
 export function VisitDialog({ initial, appointments, onSave, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const patientInput = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
@@ -26,7 +27,9 @@ export function VisitDialog({ initial, appointments, onSave, onClose }: Props) {
   useEffect(() => {
     const el = dialog.current;
     if (el && !el.open) el.showModal();
-  }, []);
+    // showModal() focuses the Close button, so this has to come after it.
+    if (isNew) patientInput.current?.focus();
+  }, [isNew]);
 
   function change(patch: Partial<Draft>) {
     setDraft((d) => ({ ...d, ...patch }));
@@ -71,7 +74,7 @@ export function VisitDialog({ initial, appointments, onSave, onClose }: Props) {
         <label>
           Patient
           <input
-            autoFocus
+            ref={patientInput}
             autoComplete="off"
             maxLength={80}
             value={draft.patient}

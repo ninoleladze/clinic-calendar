@@ -27,6 +27,14 @@ it('books a visit in the first free slot and keeps it after a reload', async () 
   expect(visit(/Test Patient, 09:30 to 10:00/)).toBeInTheDocument();
 });
 
+it('lets you type the name as soon as the form opens', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+
+  await user.click(screen.getByRole('button', { name: 'New visit' }));
+  expect(screen.getByLabelText('Patient')).toHaveFocus();
+});
+
 it('refuses a double booking, then offers the next free time', async () => {
   const user = userEvent.setup();
   render(<App />);
