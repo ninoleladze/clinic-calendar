@@ -42,6 +42,6 @@ A few decisions:
 
 ## Limits
 
-There is no server: visits are saved only in your own browser, so two receptionists would not see each
-other's changes. A real version would need an API, and the database would have to enforce the
-no-overlap rule as well.
+The live demo has no server: visits are saved only in your own browser, so two receptionists would not
+see each other's changes. The [`api`](api) folder holds the first step towards that, a FastAPI and
+PostgreSQL service where the database itself refuses double bookings. The two are not connected yet.
