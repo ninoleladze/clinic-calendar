@@ -25,9 +25,33 @@ jobs:
         with:
           path: dist
 
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install -e . httpx pytest ruff
+      - run: ruff check . && ruff format --check .
+      - run: pytest
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, api]
     runs-on: ubuntu-latest
     permissions:
       pages: write
